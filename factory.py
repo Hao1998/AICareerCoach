@@ -22,7 +22,6 @@ from flask_socketio import SocketIO
 
 from models import db, User
 from config import config
-from services.semantic_cache import SemanticCache
 
 login_manager = LoginManager()
 migrate = Migrate()
@@ -80,19 +79,14 @@ def create_app(config_name='default', skip_api_check=False):
     app = Flask(__name__)
     app.config.from_object(config[config_name])
 
-    # ── Semantic LLM Cache ────────────────────────────────────────────────────
-    # whose meaning is close enough (cosine similarity >= 0.90).
-    # This means rephrased queries like "analyze my resume" and "review my CV"
-    # both hit the same cached response — unlike exact-match caching.
-    # Uses the same HuggingFace embedding model already used for job matching.
-    from services.semantic_cache import DEFAULT_BYPASS_PREFIXES
-    set_llm_cache(SemanticCache(
-        embedding_model=None,
-        score_threshold=0.90,
-        ttl_seconds=3600,
-        # Prompts that must never be semantically cached — see DEFAULT_BYPASS_PREFIXES.
-        bypass_prefixes=DEFAULT_BYPASS_PREFIXES,
-    ))
+    # ── No global LLM response cache ─────────────────────────────────────────
+    # Deliberately None. A process-wide cache is shared by every user, and
+    # almost every prompt here carries user data (resume, chat, memory), so a
+    # cache hit can hand one user's answer to another. The old semantic cache
+    # did exactly that, and also replayed Security Guard "safe" verdicts for
+    # injected resumes — see tests/test_no_global_llm_cache.py. Cache
+    # per-user results in the DB instead (JobMatch, Resume.analysis).
+    set_llm_cache(None)
 
     # ── Observability ─────────────────────────────────────────────────────────
     from services.logging_config import configure_logging
