@@ -2,6 +2,7 @@ x-app-common: &app-common
   build: .
   env_file: .env
   environment: &app-env
+    APP_ENV: production
     DATABASE_URL: ${DATABASE_URL}
     REDIS_URL: ${REDIS_URL}
     CHECKPOINT_DB_PATH: ${CHECKPOINT_DB_PATH}

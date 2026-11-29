@@ -16,7 +16,9 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: sudo apt-get update && sudo apt-get install -y libmagic1
-      - run: pip install -r requirements.txt
+      # requirements.txt is the runtime lockfile and has no test tools;
+      # requirements-dev.in layers pytest & co. on top of the same pins.
+      - run: pip install -r requirements.txt -r requirements-dev.in
       - run: python -m pytest -v
 
   postgres:
@@ -45,7 +47,9 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: sudo apt-get update && sudo apt-get install -y libmagic1
-      - run: pip install -r requirements.txt
+      # requirements.txt is the runtime lockfile and has no test tools;
+      # requirements-dev.in layers pytest & co. on top of the same pins.
+      - run: pip install -r requirements.txt -r requirements-dev.in
       - name: Verify the migration applies cleanly to PostgreSQL
         env:
           DATABASE_URL: postgresql+psycopg://careercoach:localdev@localhost:5432/careercoach

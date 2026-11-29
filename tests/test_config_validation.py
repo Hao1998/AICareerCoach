@@ -5,8 +5,9 @@ Feature tested: production configuration guardrails in factory._validate_config.
 
 A production deployment must never run with the default development SECRET_KEY —
 that key is public (it lives in config.py), so anyone could forge session cookies
-and impersonate users. The production gunicorn entry point (wsgi.py) passes
-skip_api_check=True, so the guard must fire independently of that flag.
+and impersonate users. Maintenance entry points (the `flask` CLI via wsgi.py,
+scripts/) pass skip_api_check=True, so the guard must fire independently of
+that flag.
 
 Test config (TESTING=True) and development (DEBUG=True) are exempt so the local
 workflow and the test suite keep working without extra env setup.

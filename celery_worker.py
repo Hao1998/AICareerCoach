@@ -12,8 +12,14 @@ fanned-out scout.run_for_user tasks. This keeps scheduled Job Scout runs off the
 Flask web workers and lets the web tier scale to multiple instances.
 """
 
+from dotenv import load_dotenv
+load_dotenv()
+
+from config import resolve_config_name
 from factory import create_app
 from tasks.celery_app import make_celery
 
-flask_app = create_app()
+# Same config selection as the web app (APP_ENV, then legacy FLASK_ENV). The
+# Docker image sets APP_ENV=production; a bare local worker stays on development.
+flask_app = create_app(resolve_config_name(default='development'))
 celery = flask_app.extensions.get("celery") or make_celery(flask_app)
