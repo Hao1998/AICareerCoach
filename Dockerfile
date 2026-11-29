@@ -17,7 +17,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /install /usr/local
 COPY . .
 
-RUN useradd -m appuser && chown -R appuser:appuser /app
+# wsgi.py already defaults to production under gunicorn; setting it here makes
+# the Celery worker/beat and `flask db upgrade` in this image use it too.
+ENV APP_ENV=production
+
+# instance/ and uploads/ are excluded by .dockerignore but the app writes to
+# them (SQLite checkpoint fallback, resume uploads), so create them owned by appuser.
+RUN mkdir -p instance uploads && useradd -m appuser && chown -R appuser:appuser /app
 USER appuser
 
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-mpnet-base-v2')"

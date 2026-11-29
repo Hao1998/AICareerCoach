@@ -36,6 +36,10 @@ psycopg[binary]>=3.1.0
 redis>=5.0.0
 tenacity>=8.2.0
 
+# Background jobs — Job Scout via Celery worker + Beat when USE_CELERY=true
+# (docker-compose.yml runs both). Broker/result backend is Redis.
+celery[redis]>=5.5
+
 # WebSocket
 flask-socketio>=5.3.0
 python-socketio>=5.11.0

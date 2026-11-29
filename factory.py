@@ -75,7 +75,10 @@ def create_app(config_name='default', skip_api_check=False):
 
     Args:
         config_name: 'development', 'production', or 'test'
-        skip_api_check: Skip API key validation (useful for migrations)
+        skip_api_check: Skip API key validation AND scheduler setup. For
+            CLI/maintenance use (migrations, scripts, tests) only — a serving
+            process must pass False or the Job Scout never runs. wsgi.py sets
+            it only when loaded by the `flask` CLI.
     """
     app = Flask(__name__)
     app.config.from_object(config[config_name])
@@ -191,32 +194,20 @@ def create_app(config_name='default', skip_api_check=False):
         return {'hashed_url': hashed_url}
 
     # ── Health checks ─────────────────────────────────────────────────────────
+    # /health is liveness: "is this process able to serve requests?" It must
+    # not depend on the DB or Redis — the Docker HEALTHCHECK uses it, and a
+    # Redis blip would otherwise mark every web container unhealthy at once.
+    # /ready is readiness: "should traffic be routed here?" — it checks the
+    # dependencies.
     @app.route('/health')
     def health():
-        from sqlalchemy import text
-        from services.redis_client import get_redis
-        status = {"status": "healthy", "db": False, "redis": False}
-        code = 200
-        try:
-            db.session.execute(text("SELECT 1"))
-            status["db"] = True
-        except Exception:
-            code = 503
-
-
-        try:
-            get_redis().ping()
-            status["redis"] = True
-        except Exception:
-            code = 503
-        status["status"] = "healthy" if code == 200 else "degraded"
-        return jsonify(status), code
+        return jsonify({"status": "ok"}), 200
 
     @app.route('/ready')
     def ready():
         from sqlalchemy import text
         from services.redis_client import get_redis
-        checks = {"db": False, "redis": False, "scheduler": False}
+        checks = {"db": False, "redis": False}
         try:
             db.session.execute(text("SELECT 1"))
             checks["db"] = True
@@ -227,8 +218,12 @@ def create_app(config_name='default', skip_api_check=False):
             checks["redis"] = True
         except Exception:
             pass
-        scheduler = app.extensions.get('scheduler')
-        checks["scheduler"] = scheduler.is_running() if scheduler else False
+        # With Celery, scheduled scouts run in the Beat process and the web
+        # process's AgentScheduler is never started (it only serves manual
+        # "Check Now" runs), so its running state says nothing about readiness.
+        if not app.config.get('USE_CELERY'):
+            scheduler = app.extensions.get('scheduler')
+            checks["scheduler"] = scheduler.is_running() if scheduler else False
         all_ok = all(checks.values())
         return jsonify({"status": "ready" if all_ok else "not_ready", **checks}), 200 if all_ok else 503
 

@@ -91,3 +91,21 @@ config = {
     'test': TestConfig,
     'default': DevelopmentConfig
 }
+
+
+def resolve_config_name(default: str = 'development') -> str:
+    """Pick the config class name for an entry point.
+
+    APP_ENV wins. FLASK_ENV is still honoured for existing deployments, but
+    Flask itself stopped reading it in 2.3, so new setups should use APP_ENV.
+    Each entry point passes its own `default`: wsgi.py (gunicorn) defaults to
+    'production' so a deployment that forgets to set the variable does not
+    silently run with DEBUG on and the SECRET_KEY guard off.
+    """
+    name = os.environ.get('APP_ENV') or os.environ.get('FLASK_ENV') or default
+    if name not in config:
+        raise ValueError(
+            f"Unknown APP_ENV/FLASK_ENV value {name!r}; "
+            f"expected one of: {', '.join(sorted(config))}"
+        )
+    return name

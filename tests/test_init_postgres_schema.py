@@ -32,6 +32,7 @@ def test_db_init_builds_schema_from_empty_database(monkeypatch):
     monkeypatch.setattr(config_module.DevelopmentConfig, "SQLALCHEMY_DATABASE_URI", TEST_DATABASE_URL)
     monkeypatch.setattr(config_module.DevelopmentConfig, "SQLALCHEMY_ENGINE_OPTIONS", {})
     monkeypatch.delenv("FLASK_ENV", raising=False)
+    monkeypatch.delenv("APP_ENV", raising=False)
 
     import scripts.init_postgres_schema as init_script
     from factory import create_app

@@ -27,6 +27,7 @@ from flask_migrate import stamp, upgrade
 from sqlalchemy import inspect
 
 from factory import create_app
+from config import resolve_config_name
 from models import db
 
 # Last revision whose schema db.create_all() reproduces exactly (see conftest).
@@ -38,7 +39,7 @@ RAW_DDL_REVISION = '3c81b22b9730'
 
 
 def main():
-    app = create_app(os.getenv('FLASK_ENV', 'development'), skip_api_check=True)
+    app = create_app(resolve_config_name(default='development'), skip_api_check=True)
     with app.app_context():
         if db.engine.dialect.name != 'postgresql':
             sys.exit(f"DATABASE_URL points at {db.engine.dialect.name}, not PostgreSQL — "

@@ -9,7 +9,7 @@ AI-powered career coaching platform. Users upload resumes, get LLM-driven analys
 | Task | Command |
 |---|---|
 | Dev server | `python app.py` (port 5001) |
-| Production | `gunicorn wsgi:app` |
+| Production | `gunicorn -c gunicorn.conf.py wsgi:app` (production config, scheduler on) |
 | DB migrate | `flask --app wsgi db migrate -m "description"` |
 | DB upgrade | `flask --app wsgi db upgrade` |
 | Evals | `python evals/run_all.py` |
@@ -25,6 +25,7 @@ AI-powered career coaching platform. Users upload resumes, get LLM-driven analys
 |---|---|---|
 | `XAI_API_KEY` | Yes | xAI / Grok LLM |
 | `SECRET_KEY` | Yes (prod) | Flask session signing |
+| `APP_ENV` | No | `development` / `production` / `test`. `wsgi.py` (gunicorn) defaults to `production`; `app.py`, the `flask` CLI and the Celery worker default to `development`. Legacy `FLASK_ENV` is still read as a fallback |
 | `ADZUNA_APP_ID` | Yes | Adzuna job fetcher |
 | `ADZUNA_APP_KEY` | Yes | Adzuna job fetcher |
 | `DATABASE_URL` | No | Defaults to SQLite at `instance/career_coach.db` |

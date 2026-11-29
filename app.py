@@ -8,10 +8,11 @@ Run migrations with:         flask db migrate  (uses wsgi.py / factory pattern)
 import os
 from dotenv import load_dotenv
 load_dotenv()
+from config import resolve_config_name
 from factory import create_app, socketio
 from jobs.utils import build_job_faiss_index, JOB_VECTOR_INDEX
 
-env = os.getenv('FLASK_ENV', 'development')
+env = resolve_config_name(default='development')
 app = create_app(config_name=env)
 
 if __name__ == '__main__':

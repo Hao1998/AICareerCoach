@@ -1,0 +1,44 @@
+# Keep the build context to what the runtime image needs. The Dockerfile does
+# `COPY . .`, so anything not listed here ends up inside the image.
+
+# VCS, CI, editor and agent tooling
+.git
+.github
+.claude
+.superpowers
+.idea
+.vscode
+.DS_Store
+
+# Secrets — env is injected at runtime (docker-compose env_file / ECS task env)
+.env
+.env.*
+!.env.example
+
+# Local Python / Node environments and caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# Local data: databases, uploads, vector indexes, Postgres bind mount
+instance/
+uploads/
+vector_index/
+job_vector_index/
+.data/
+*.db
+*.db-shm
+*.db-wal
+
+# Not needed at runtime (docs, screenshots, tests, eval fixtures with real resumes)
+docs/
+tests/
+resume_eval_check/
